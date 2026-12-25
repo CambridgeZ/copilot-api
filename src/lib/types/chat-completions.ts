@@ -27,6 +27,12 @@ export interface ChatCompletionChunk {
   } | null
 }
 
+export interface GoogleExtraContent {
+  google?: {
+    thought_signature?: string
+  }
+}
+
 export interface Delta {
   content?: string | null
   role?: "user" | "assistant" | "system" | "tool"
@@ -38,11 +44,13 @@ export interface Delta {
       name?: string
       arguments?: string
     }
+    extra_content?: GoogleExtraContent
   }>
   reasoning_text?: string | null
   reasoning_content?: string | null
   reasoning_opaque?: string | null
   reasoning?: string | null
+  extra_content?: GoogleExtraContent
 }
 
 export interface Choice {
@@ -87,6 +95,7 @@ interface ResponseMessage {
   reasoning_opaque?: string | null
   reasoning?: string | null
   tool_calls?: Array<ToolCall>
+  extra_content?: GoogleExtraContent
 }
 
 interface ChoiceNonStreaming {
@@ -157,6 +166,7 @@ export interface Message {
   reasoning_opaque?: string | null
   reasoning?: string | null
   copilot_cache_control?: CopilotCacheControl
+  extra_content?: GoogleExtraContent
 }
 
 export interface ToolCall {
@@ -166,6 +176,7 @@ export interface ToolCall {
     name: string
     arguments: string
   }
+  extra_content?: GoogleExtraContent
 }
 
 export type ContentPart = TextPart | ImagePart | FilePart

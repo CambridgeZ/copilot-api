@@ -13,6 +13,7 @@ import {
   applyOpenAICompatibleContextCache,
   isDashScopeAliyunProvider,
 } from "~/lib/dashscope"
+import { prepareGoogleAIStudioChatPayload } from "~/lib/google-ai-studio"
 import { HTTPError } from "~/lib/error"
 import { createHandlerLogger, debugJson } from "~/lib/logger"
 import { resolveProviderConfig } from "~/lib/provider-resolver"
@@ -73,6 +74,10 @@ export async function handleProviderChatCompletionsForProvider(
     providerConfig,
   )
   applyProviderContextCache(payload, modelConfig, providerConfig)
+  prepareGoogleAIStudioChatPayload(payload, {
+    modelConfig,
+    providerConfig,
+  })
 
   debugJson(logger, "provider.chat_completions.request", {
     payload,

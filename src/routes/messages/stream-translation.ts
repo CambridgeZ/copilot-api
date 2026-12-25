@@ -45,11 +45,31 @@ export function translateChunkToAnthropicEvents(
 
   handleThinkingText(delta, state, events)
 
+  const thinkingOpenBeforeContent = state.thinkingBlockOpen
   handleContent(delta, state, events)
+  const emittedOpaqueInContent =
+    thinkingOpenBeforeContent
+    && !state.thinkingBlockOpen
+    && delta.content === ""
+    && Boolean(delta.reasoning_opaque)
 
-  handleToolCalls(delta, state, events)
+  const isToolContinuationOnly =
+    isToolBlockOpen(state)
+    && !(
+      delta.tool_calls?.some((tc) => Boolean(tc.id && tc.function?.name))
+      ?? false
+    )
+  const emittedOpaqueInToolCalls =
+    Boolean(
+      delta.tool_calls && delta.tool_calls.length > 0 && delta.reasoning_opaque,
+    ) && !isToolContinuationOnly
+  handleToolCalls(delta, state, events, emittedOpaqueInToolCalls)
 
-  handleFinish(choice, state, { events, chunk })
+  handleFinish(choice, state, {
+    events,
+    chunk,
+    reasoningOpaqueHandled: emittedOpaqueInContent || emittedOpaqueInToolCalls,
+  })
 
   return events
 }
@@ -88,24 +108,25 @@ function handleFinish(
   context: {
     events: Array<AnthropicStreamEventData>
     chunk: ChatCompletionChunk
+    reasoningOpaqueHandled: boolean
   },
 ) {
-  const { events, chunk } = context
+  const { events, chunk, reasoningOpaqueHandled } = context
   if (choice.finish_reason && choice.finish_reason.length > 0) {
     if (state.contentBlockOpen) {
-      const toolBlockOpen = isToolBlockOpen(state)
       context.events.push({
         type: "content_block_stop",
         index: state.contentBlockIndex,
       })
       state.contentBlockOpen = false
       state.contentBlockIndex++
-      if (!toolBlockOpen) {
-        handleReasoningOpaque(choice.delta, events, state)
-      }
     }
 
     flushDeferredContent(state, events)
+
+    if (!reasoningOpaqueHandled) {
+      handleReasoningOpaque(choice.delta, events, state)
+    }
 
     state.pendingMessageDelta = {
       type: "message_delta",
@@ -161,11 +182,14 @@ function handleToolCalls(
   delta: Delta,
   state: AnthropicStreamState,
   events: Array<AnthropicStreamEventData>,
+  emitReasoningOpaque = true,
 ) {
   if (delta.tool_calls && delta.tool_calls.length > 0) {
     closeThinkingBlockIfOpen(state, events)
 
-    handleReasoningOpaqueInToolCalls(state, events, delta)
+    if (emitReasoningOpaque) {
+      handleReasoningOpaqueInToolCalls(state, events, delta)
+    }
 
     for (const toolCall of delta.tool_calls) {
       if (toolCall.id && toolCall.function?.name) {

@@ -397,6 +397,124 @@ export class BuiltinProviderModelRegistry {
         },
       },
     },
+    google: {
+      "gemini-4-carbon": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "medium",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.2,
+          input: 4,
+          output: 20,
+        },
+        reasoningEfforts: ["low", "medium", "high"],
+      },
+      "gemini-4-argon": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "medium",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.2,
+          input: 4,
+          output: 20,
+        },
+        reasoningEfforts: ["low", "medium", "high"],
+      },
+      "gemini-4-neon": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "high",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.15,
+          input: 3,
+          output: 15,
+        },
+        reasoningEfforts: ["low", "medium", "high", "xhigh"],
+      },
+      "gemini-4-hydrogen": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "high",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.075,
+          input: 1.5,
+          output: 7.5,
+        },
+        reasoningEfforts: ["low", "medium", "high", "xhigh"],
+      },
+      "gemini-3.8-flash": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "high",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.075,
+          input: 0.75,
+          output: 3.75,
+        },
+        reasoningEfforts: ["low", "medium", "high"],
+      },
+      "gemini-3.5-flash-lite": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "minimal",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          input: 0.3,
+          output: 2.5,
+        },
+        reasoningEfforts: ["minimal", "low", "medium", "high"],
+      },
+      "gemini-3-flash-preview": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "high",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.05,
+          input: 0.5,
+          output: 3,
+        },
+        reasoningEfforts: ["minimal", "low", "medium", "high"],
+      },
+      "gemini-2.5-pro": {
+        contextWindow: 1_048_576,
+        defaultReasoningEffort: "high",
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          tiers: [
+            {
+              cachedInput: 0.125,
+              input: 1.25,
+              maxInputTokens: 200_000,
+              output: 10,
+            },
+            {
+              cachedInput: 0.25,
+              input: 2.5,
+              output: 15,
+            },
+          ],
+        },
+        reasoningEfforts: ["low", "medium", "high"],
+      },
+      "gemini-2.5-flash-lite": {
+        contextWindow: 1_048_576,
+        inputModalities: ["text", "image"],
+        maxOutputTokens: 65_536,
+        pricing: {
+          cachedInput: 0.01,
+          input: 0.1,
+          output: 0.4,
+        },
+        reasoningEfforts: ["none", "minimal", "low", "medium", "high"],
+      },
+    },
   }
 
   private readonly modelCatalog: BuiltinProviderModelCatalog

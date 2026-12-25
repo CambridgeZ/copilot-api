@@ -8,6 +8,7 @@ import {
   getUpstreamTransportConfig,
   type ResolvedProviderConfig,
 } from "~/lib/config"
+import { isGoogleAIStudioDirectEndpointUrl } from "~/lib/google-ai-studio"
 import { requestContext } from "~/lib/request-context"
 import { createTimeoutDispatcher } from "~/lib/timeout-dispatcher"
 import type { AnthropicMessagesPayload } from "~/lib/types/anthropic"
@@ -41,7 +42,10 @@ export function resolveProviderEndpointUrl(
   endpoint: string,
 ): string {
   const apiBaseUrl =
-    providerConfig.modelsDevProviderId ?
+    (
+      providerConfig.modelsDevProviderId
+      || isGoogleAIStudioDirectEndpointUrl(providerConfig.baseUrl)
+    ) ?
       providerConfig.baseUrl.replace(/\/(?:chat\/completions|responses)$/u, "")
     : `${providerConfig.baseUrl}/v1`
   return `${apiBaseUrl}/${endpoint}`

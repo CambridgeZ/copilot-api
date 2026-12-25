@@ -47,7 +47,7 @@ const authArgs = {
   provider: {
     type: "string",
     description:
-      "Provider to log in with or configure (copilot, codex, opencode-go, kimi, deepseek, dashscope, openrouter, custom)",
+      "Provider to log in with or configure (copilot, codex, opencode-go, kimi, deepseek, dashscope, openrouter, google, custom)",
   },
   alias: {
     type: "string",
@@ -94,6 +94,7 @@ const AUTH_PROVIDER_LABELS: Record<AuthProviderName, string> = {
   deepseek: "DeepSeek",
   dashscope: "DashScope",
   openrouter: "OpenRouter",
+  google: "Google AI Studio",
   custom: "Custom provider",
 }
 

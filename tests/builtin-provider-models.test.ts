@@ -7,6 +7,7 @@ import {
 import {
   dashscopePeakWindows,
   deepseekPeakWindows,
+  resolveTokenUsageCost,
 } from "~/lib/token-usage/pricing"
 import { installModelsDevCatalog } from "~/lib/models-dev-cache"
 
@@ -212,5 +213,39 @@ describe("builtin provider model registry", () => {
           ?.pricing,
       ).toEqual(pricing)
     }
+  })
+
+  test("defines Google AI Studio models and resolves USD pricing", () => {
+    expect(
+      builtinProviderModelRegistry.getModelConfig(
+        "google",
+        "gemini-4-hydrogen",
+      ),
+    ).toEqual({
+      contextWindow: 1_048_576,
+      defaultReasoningEffort: "high",
+      inputModalities: ["text", "image"],
+      maxOutputTokens: 65_536,
+      pricing: {
+        cachedInput: 0.075,
+        input: 1.5,
+        output: 7.5,
+      },
+      reasoningEfforts: ["low", "medium", "high", "xhigh"],
+    })
+
+    const cost = resolveTokenUsageCost({
+      cache_read_input_tokens: 1_000_000,
+      input_tokens: 1_000_000,
+      model: "gemini-3.8-flash",
+      output_tokens: 1_000_000,
+      providerName: "google",
+      source: "provider",
+    })
+    expect(cost).toEqual({
+      currency: "USD",
+      source: "builtin",
+      total_cost_nanos: 4_575_000_000,
+    })
   })
 })

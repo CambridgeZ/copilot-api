@@ -10,6 +10,10 @@ import {
 } from "~/lib/config"
 import { builtinProviderModelRegistry } from "~/lib/builtin-provider-models"
 import { forwardError } from "~/lib/error"
+import {
+  isGoogleAIStudioProvider,
+  normalizeGoogleAIStudioModelRecord,
+} from "~/lib/google-ai-studio"
 import { createHandlerLogger } from "~/lib/logger"
 import { getOpencodeGoModelRecords } from "~/lib/models-dev-cache"
 import { toClientModelId } from "~/lib/models"
@@ -160,7 +164,10 @@ async function getProviderModelRecords(
       )
     }
 
-    return body.data.filter(isRecord)
+    const records = body.data.filter(isRecord)
+    return isGoogleAIStudioProvider(providerConfig) ?
+        records.map(normalizeGoogleAIStudioModelRecord)
+      : records
   } catch (error) {
     return getFallbackProviderModelRecords(providerConfig.name, "error", {
       error,

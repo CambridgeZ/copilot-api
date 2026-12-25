@@ -34,6 +34,13 @@ import {
   isDashScopeAliyunProvider,
   normalizeDashScopeAssistantTextContent,
 } from "~/lib/dashscope"
+import {
+  createGoogleAIStudioStreamState,
+  isGoogleAIStudioProvider,
+  normalizeGoogleAIStudioResponse,
+  normalizeGoogleAIStudioStreamChunk,
+  prepareGoogleAIStudioChatPayload,
+} from "~/lib/google-ai-studio"
 import { HTTPError } from "~/lib/error"
 import { createHandlerLogger, debugJson, debugLazy } from "~/lib/logger"
 import { resolveProviderConfig } from "~/lib/provider-resolver"
@@ -589,6 +596,7 @@ const handleOpenAICompatibleProviderMessages = async (
       payload,
       pricingCurrency: providerConfig.pricingCurrency,
       provider,
+      providerConfig,
       upstreamResponse,
       usageEndpoint,
     })
@@ -601,6 +609,7 @@ const handleOpenAICompatibleProviderMessages = async (
     payload,
     pricingCurrency: providerConfig.pricingCurrency,
     provider,
+    providerConfig,
     usageEndpoint,
   })
 }
@@ -633,10 +642,13 @@ const createOpenAICompatiblePayload = (
     }
   }
 
-  normalizeOpenAICompatibleReasoningContent(openAIPayload, {
-    modelConfig,
-    providerConfig,
-  })
+  const isGoogleProvider = isGoogleAIStudioProvider(providerConfig)
+  if (!isGoogleProvider) {
+    normalizeOpenAICompatibleReasoningContent(openAIPayload, {
+      modelConfig,
+      providerConfig,
+    })
+  }
 
   applyOpenAICompatibleRequestOverrides(openAIPayload, {
     extraBody: modelConfig?.extraBody,
@@ -669,6 +681,13 @@ const createOpenAICompatiblePayload = (
   const contextCacheEnabled = modelConfig?.contextCache ?? isDashScopeProvider
   if (contextCacheEnabled) {
     applyOpenAICompatibleContextCache(openAIPayload)
+  }
+
+  if (isGoogleProvider) {
+    prepareGoogleAIStudioChatPayload(openAIPayload, {
+      modelConfig,
+      providerConfig,
+    })
   }
 
   return openAIPayload
@@ -864,6 +883,7 @@ const streamOpenAICompatibleProviderMessages = ({
   payload,
   pricingCurrency,
   provider,
+  providerConfig,
   upstreamResponse,
   usageEndpoint,
 }: {
@@ -872,10 +892,15 @@ const streamOpenAICompatibleProviderMessages = ({
   payload: AnthropicMessagesPayload
   pricingCurrency: string | undefined
   provider: string
+  providerConfig: ResolvedProviderConfig
   upstreamResponse: Response
   usageEndpoint?: TokenUsageEndpoint
 }): Response => {
   logger.debug("provider.messages.openai_compatible.streaming")
+  const googleStreamState =
+    isGoogleAIStudioProvider(providerConfig) ?
+      createGoogleAIStudioStreamState()
+    : null
   const recordUsage = createProviderMessagesUsageRecorder(
     payload,
     provider,
@@ -919,6 +944,10 @@ const streamOpenAICompatibleProviderMessages = ({
         const parsed = parseOpenAICompatibleStreamChunk(chunk.data)
         if (!parsed) {
           continue
+        }
+
+        if (googleStreamState) {
+          normalizeGoogleAIStudioStreamChunk(parsed, googleStreamState)
         }
 
         if (parsed.usage) {
@@ -1260,6 +1289,7 @@ const respondOpenAICompatibleProviderMessagesJson = (
     payload: AnthropicMessagesPayload
     pricingCurrency: string | undefined
     provider: string
+    providerConfig: ResolvedProviderConfig
     usageEndpoint?: TokenUsageEndpoint
   },
 ): Response => {
@@ -1269,6 +1299,7 @@ const respondOpenAICompatibleProviderMessagesJson = (
     payload,
     pricingCurrency,
     provider,
+    providerConfig,
     usageEndpoint,
   } = options
   const recordUsage = createProviderMessagesUsageRecorder(
@@ -1279,6 +1310,10 @@ const respondOpenAICompatibleProviderMessagesJson = (
     usageEndpoint,
   )
   recordUsage(normalizeOpenAIUsage(body.usage))
+
+  if (isGoogleAIStudioProvider(providerConfig)) {
+    normalizeGoogleAIStudioResponse(body)
+  }
 
   const anthropicResponse = translateToAnthropic(body)
   debugJson(

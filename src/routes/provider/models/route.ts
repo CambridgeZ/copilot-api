@@ -1,6 +1,10 @@
 import { Hono } from "hono"
 
 import { forwardError } from "~/lib/error"
+import {
+  isGoogleAIStudioProvider,
+  normalizeGoogleAIStudioModelRecord,
+} from "~/lib/google-ai-studio"
 import { createHandlerLogger } from "~/lib/logger"
 import { getOpencodeGoModelRecords } from "~/lib/models-dev-cache"
 import { resolveProviderConfig } from "~/lib/provider-resolver"
@@ -11,6 +15,7 @@ import {
 import { getModels as getCodexModels } from "~/services/codex/get-models"
 import {
   createProviderProxyResponse,
+  createProviderProxyResponseHeaders,
   forwardProviderModels,
 } from "~/services/providers/provider-proxy"
 
@@ -73,6 +78,44 @@ providerModelRoutes.get("/", async (c) => {
       provider,
       statusCode: upstreamResponse.status,
     })
+
+    if (upstreamResponse.ok && isGoogleAIStudioProvider(providerConfig)) {
+      try {
+        const body = await upstreamResponse.clone().json()
+        if (
+          typeof body === "object"
+          && body !== null
+          && !Array.isArray(body)
+          && Array.isArray((body as { data?: unknown }).data)
+        ) {
+          const data = (body as { data: Array<unknown> }).data.map((entry) =>
+            (
+              typeof entry === "object"
+              && entry !== null
+              && !Array.isArray(entry)
+            ) ?
+              normalizeGoogleAIStudioModelRecord(
+                entry as Record<string, unknown>,
+              )
+            : entry,
+          )
+          const headers = createProviderProxyResponseHeaders(
+            upstreamResponse.headers,
+          )
+          headers.set("content-type", "application/json")
+          return new Response(
+            JSON.stringify({ ...(body as Record<string, unknown>), data }),
+            {
+              headers,
+              status: upstreamResponse.status,
+              statusText: upstreamResponse.statusText,
+            },
+          )
+        }
+      } catch {
+        // Fall through to raw proxy response when JSON decoding fails.
+      }
+    }
 
     return createProviderProxyResponse(upstreamResponse)
   } catch (error) {

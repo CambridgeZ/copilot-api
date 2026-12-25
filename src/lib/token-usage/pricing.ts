@@ -57,6 +57,7 @@ const BUILTIN_PROVIDER_CURRENCIES: Record<string, string> = {
   codex: "USD",
   dashscope: "CNY",
   deepseek: "CNY",
+  google: "USD",
   kimi: "USD",
   "opencode-go": "USD",
 }

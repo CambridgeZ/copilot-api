@@ -29,4 +29,13 @@ describe("quick provider configs", () => {
       type: "openai-compatible",
     })
   })
+
+  test("uses OpenAI-compatible defaults for Google AI Studio", () => {
+    expect(QUICK_PROVIDER_CONFIGS.google).toEqual({
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      editableType: false,
+      pricingCurrency: "USD",
+      type: "openai-compatible",
+    })
+  })
 })

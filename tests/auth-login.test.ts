@@ -94,7 +94,7 @@ describe("auth login validation", () => {
     )
 
     expect(output).toBe(
-      "Unknown provider 'unknown'. Expected one of: copilot, codex, opencode-go, kimi, deepseek, dashscope, openrouter, custom",
+      "Unknown provider 'unknown'. Expected one of: copilot, codex, opencode-go, kimi, deepseek, dashscope, openrouter, google, custom",
     )
   })
 
@@ -277,6 +277,33 @@ describe("auth login validation", () => {
       enabled: true,
       pricingCurrency: "CNY",
       type: "openai-responses",
+    })
+  })
+
+  test("configures google as an openai-compatible quick provider", () => {
+    const tempDir = createTempDir()
+    writeConfigFile(tempDir, {})
+
+    runScript(
+      tempDir,
+      `
+      const consolaModule = await import("consola");
+      const consola = consolaModule.default ?? consolaModule;
+      const answers = ["google-api-key", ""];
+      consola.prompt = async () => answers.shift();
+      consola.info = () => {};
+      consola.success = () => {};
+      const { runAuthLogin } = await import("./src/auth");
+      await runAuthLogin({ provider: "google", verbose: false, showToken: false });
+      `,
+    )
+
+    expect(readConfigFile(tempDir).providers?.google).toEqual({
+      apiKey: "google-api-key",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      enabled: true,
+      pricingCurrency: "USD",
+      type: "openai-compatible",
     })
   })
 

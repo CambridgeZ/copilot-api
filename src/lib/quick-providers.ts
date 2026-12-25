@@ -38,6 +38,12 @@ export const QUICK_PROVIDER_CONFIGS = {
     pricingCurrency: "USD",
     editableType: false,
   },
+  google: {
+    type: "openai-compatible",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    pricingCurrency: "USD",
+    editableType: false,
+  },
 } satisfies Record<string, QuickProviderConfig>
 
 export type QuickProviderName = keyof typeof QUICK_PROVIDER_CONFIGS

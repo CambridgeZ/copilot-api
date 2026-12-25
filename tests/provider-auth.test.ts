@@ -144,4 +144,29 @@ describe("provider endpoint URL", () => {
       ),
     ).toBe("https://api.example.com/api/v1/chat/completions")
   })
+
+  test("uses Google AI Studio OpenAI-compatible URLs without appending /v1", () => {
+    const provider = createProviderConfig({
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+      name: "google",
+    })
+    expect(resolveProviderEndpointUrl(provider, "chat/completions")).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    )
+    expect(resolveProviderEndpointUrl(provider, "models")).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/openai/models",
+    )
+    expect(
+      resolveProviderEndpointUrl(
+        createProviderConfig({
+          baseUrl:
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+          name: "google",
+        }),
+        "chat/completions",
+      ),
+    ).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    )
+  })
 })
